@@ -1,0 +1,38 @@
+config:
+  target: "http://localhost:4000"
+  phases:
+    - duration: 30
+      arrivalRate: 2
+      name: "Testing with custom functions"
+  processor: "./custom-functions.js"
+  defaults:
+    headers:
+      Accept: "application/json"
+
+before:
+  flow:
+    - function: "setup"
+
+after:
+  flow:
+    - function: "teardown"
+
+scenarios:
+  - name: "Using custom functions"
+    flow:
+      # Generate a random document type
+      - function: "randomDocumentType"
+      
+      # Test the API with the random document type
+      - get:
+          url: "/documents/standards"
+          expect:
+            - statusCode: 200
+            
+      # Use the random document type in a request
+      - post:
+          url: "/documents/test-prompt"
+          json:
+            documentType: "{{ documentType }}"
+          expect:
+            - statusCode: [400, 404]  # Expected error without file 

@@ -1,0 +1,57 @@
+config:
+  target: "{{ $processEnvironment.TEST_API_BASE_URL || 'http://localhost:4000' }}"
+  phases:
+    - duration: 30
+      arrivalRate: 3
+      name: "Warm up phase"
+    - duration: 60
+      arrivalRate: 5
+      rampTo: 10
+      name: "Ramp up load"
+    - duration: 30
+      arrivalRate: 10
+      name: "Sustained load"
+  defaults:
+    headers:
+      Accept: "application/json"
+  # Enable HTTP2 (if your server supports it)
+  http:
+    timeout: 10 # 10 seconds
+  plugins:
+    metrics-by-endpoint: {}
+    expect: {}
+
+scenarios:
+  - name: "API Endpoints Test"
+    flow:
+      # Test getting compliance standards
+      - get:
+          url: "/documents/standards"
+          expect:
+            - statusCode: 200
+            - contentType: json
+          capture:
+            - json: "$.standards[0].fileName"
+              as: "standardFileName"
+              
+      # Get a specific standard file
+      - get:
+          url: "/documents/standards/{{ standardFileName }}"
+          expect:
+            - statusCode: 200
+            
+      # Simulate document processing request
+      - post:
+          url: "/documents/test-prompt"
+          json:
+            documentType: "policy"
+          expect:
+            - statusCode: [400, 404]  # Expected error without file upload
+            
+  - name: "Read-only Operations"
+    weight: 3  # This scenario will run 3x more frequently
+    flow:
+      - get:
+          url: "/documents/standards"
+          expect:
+            - statusCode: 200 

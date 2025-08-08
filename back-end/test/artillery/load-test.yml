@@ -1,0 +1,40 @@
+config:
+  target: "{{ $processEnvironment.TEST_API_BASE_URL || 'http://localhost:4000' }}"
+  phases:
+    - duration: 60
+      arrivalRate: 5
+      name: "Warm up phase"
+    - duration: 120
+      arrivalRate: 10
+      rampTo: 20
+      name: "Ramp up load"
+    - duration: 60
+      arrivalRate: 20
+      name: "Sustained load"
+  defaults:
+    headers:
+      Content-Type: "application/json"
+      Accept: "application/json"
+
+scenarios:
+  - name: "Get compliance standards"
+    flow:
+      - get:
+          url: "/documents/standards"
+          expect:
+            - statusCode: 200
+
+  - name: "Basic document operations"
+    flow:
+      - get:
+          url: "/documents/standards"
+          expect:
+            - statusCode: 200
+          capture:
+            - json: "$.standards[0].fileName"
+              as: "standardFileName"
+      
+      - get:
+          url: "/documents/standards/{{ standardFileName }}"
+          expect:
+            - statusCode: 200 

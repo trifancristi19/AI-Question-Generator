@@ -1,0 +1,22 @@
+{
+  "name": "ai-question-generator",
+  "version": "1.0.0",
+  "description": "AI-powered question generator for compliance standards",
+  "scripts": {
+    "start:dev": "concurrently \"cd back-end && npm run start:dev\" \"cd front && npm run dev\"",
+    "start:back": "cd back-end && npm run start:dev",
+    "start:front": "cd front && npm run dev",
+    "install:all": "npm install && cd back-end && npm install && cd ../front && npm install",
+    "build": "cd back-end && npm run build && cd ../front && npm run build"
+  },
+  "keywords": [
+    "ai",
+    "compliance",
+    "question-generator"
+  ],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+} 
